@@ -1,0 +1,57 @@
+File Manager (infinityx-filemanager)
+Copyright 2026 Project InfinityX Desktop contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes the third-party material listed below. This material is not covered
+by the copyright of the project's contributors; it stays under its own licence.
+
+--------------------------------------------------------------------------------
+Google Material Symbols (Outlined)            assets/material-symbols/
+--------------------------------------------------------------------------------
+Copyright Google LLC. Licensed under the Apache License, Version 2.0.
+https://github.com/google/material-design-icons
+https://fonts.google.com/icons
+
+The SVG files are downloaded by tools/fetch_material_symbols.py from the Google
+Fonts static host (fonts.gstatic.com), in the set listed in
+tools/material-symbols.txt. They are compiled into the executable as Qt
+resources and drawn by the application's icon provider.
+
+--------------------------------------------------------------------------------
+MUI Icons (Material UI icons for React)       assets/mui/
+--------------------------------------------------------------------------------
+Copyright (c) MUI contributors. Licensed under the MIT License.
+https://mui.com/material-ui/material-icons/  (package @mui/icons-material)
+
+The SVG files were rendered from the @mui/icons-material package declared in
+tools/mui/package.json (the lock file pins the exact versions). The glyph shapes
+originate from Google's Material Design icons (Apache License, Version 2.0). The
+files are kept as a reference set and are not compiled into the executable.
+
+The MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+Libraries linked at build time (not distributed with this source tree)
+--------------------------------------------------------------------------------
+Qt 6 (LGPL-3.0 / GPL), KDE Frameworks 6: KIO, Solid, KCoreAddons, KArchive,
+KService (LGPL-2.0-or-later and compatible), libsystemd (LGPL-2.1-or-later).
+They are used as shared libraries from the system; see their own licences.

@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.infinityx.filemanager
+Exec=@IXFM_BINARY@ --daemon

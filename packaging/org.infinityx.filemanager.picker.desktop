@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=File Manager
+Comment=Open and Save dialogs
+Icon=org.infinityx.filemanager
+Exec=infinityx-filemanager --portal
+NoDisplay=true
