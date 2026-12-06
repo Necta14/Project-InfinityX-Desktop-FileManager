@@ -35,6 +35,8 @@ qt_add_executable(filemanager
     src/serviceactions.h src/serviceactions.cpp
     src/cloudsync.h src/cloudsync.cpp
     src/phonelink.h src/phonelink.cpp
+    src/showcase.cpp
+    src/showcase.h
     src/theme.cpp
     src/theme.h
     src/drivesmodel.cpp

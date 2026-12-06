@@ -1,0 +1,36 @@
+# File Manager of the Project InfinityX Desktop.
+# Build: copy this file into an empty folder and run `makepkg -si` (builds from the main branch).
+pkgname=infinityx-filemanager
+pkgver=0.1.r1
+pkgrel=1
+pkgdesc='File manager of the Project InfinityX Desktop: tabs, split view, Dropzone, file-chooser portal'
+arch=(x86_64)
+url='https://github.com/Necta14/Project-InfinityX-Desktop-FileManager'
+license=(Apache-2.0)
+depends=(breeze-icons karchive kcoreaddons kio kservice qt6-base qt6-declarative qt6-multimedia qt6-quick3d
+         qt6-svg solid systemd-libs)
+makedepends=(cmake extra-cmake-modules git ninja qt6-tools)
+optdepends=('7zip: 7z, zip and rar archives'
+            'android-tools: the phone as a location (with Phone Hub)'
+            'gnome-disk-utility: disk tools in This PC'
+            'kio-extras: Trash details, remote:/ and other KIO locations'
+            'xdg-terminal-exec: "Open terminal here" with your default terminal')
+source=("$pkgname::git+https://github.com/Necta14/Project-InfinityX-Desktop-FileManager.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$srcdir/$pkgname"
+  printf "0.1.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cmake -B build -S "$srcdir/$pkgname" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  # -j4 keeps memory use moderate on machines with little RAM
+  cmake --build build -j4
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+}

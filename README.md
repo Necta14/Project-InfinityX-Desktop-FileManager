@@ -97,6 +97,11 @@ Optional at run time; each feature degrades gracefully when its tool is missing:
 
 ## Building and installing
 
+On Arch-based distributions the quickest way is the package recipe in `packaging/arch/PKGBUILD`:
+copy it into an empty folder and run `makepkg -si`. It builds the `main` branch and installs
+the `infinityx-filemanager` package (binary, desktop entries, D-Bus and portal files under `/usr`).
+The manual build is described below.
+
 > **Build from a path without spaces.** Qt's translation build step fails when the source
 > directory path contains a space; clone into a path without spaces.
 
@@ -203,6 +208,7 @@ Development hooks, implying `--standalone`; the next argument is `"a|b|..."`:
 | `IXFM_IDLE_MS` | How long the process stays alive with no window before it exits. |
 | `IXFM_PICKER_TEST=open\|save` | Open one portal dialog with no caller, in its own process. |
 | `IXFM_TIMING` | Log how long building the directory listing takes. |
+| `IXFM_SHOWCASE=1\|0` | Force showcase mode on or off, whatever the desktop's switch says (see below). |
 | `XDG_ACTIVATION_TOKEN` | Read at start-up so the compositor can raise the window. |
 
 ### Settings and data
@@ -211,6 +217,32 @@ Preferences are stored through `QSettings` (organisation `infinityx`, applicatio
 `filemanager`: `~/.config/infinityx/filemanager.conf`); the Dropzone tray is in
 `~/.local/share/infinityx/filemanager/dropzone.json`. On the first start, settings saved by
 earlier builds under a previous name are copied over once.
+
+### Showcase mode
+
+For screenshots and screen recordings. In showcase mode the File Manager shows nothing
+personal:
+
+- **A demo home folder.** "Home" is `~/.local/share/infinityx/showcase/home`, with the fixed
+  folders Desktop, Documents, Downloads, Music, Pictures and Videos. `tools/showcase-home.py`
+  fills it with made-up sample files (text, pictures, PDFs, an archive, short sounds and a
+  clip). The path bar shows it as "This PC > Home", and search covers only this folder.
+- **Generic drive names.** Volume labels are not shown: drives are "Local Disk",
+  "Removable Disk" or "DVD Drive", with their letters.
+- **Separate state.** Pinned folders, remembered tabs and the Dropzone tray are kept in
+  `filemanager-showcase.conf` and `~/.local/share/infinityx/filemanager-showcase/`, apart
+  from the real ones. The look of the views is copied over once.
+
+It is switched on by `showcase.enable` in the desktop's `~/.config/infinityx/config.json`
+(Settings > Security & privacy > Showcase mode in Project InfinityX Desktop), or by
+`IXFM_SHOWCASE=1` for the File Manager alone. The mode belongs to the whole process, so when
+the switch flips, the running File Manager exits (open windows close) and the next request
+starts it in the new mode.
+
+Limits: the process runs with `HOME` pointing at the demo home (settings, data, caches and
+the palette stay in their real places), and applications opened from it inherit that. The
+Trash is the real one. Once a drive is opened, its mount path still contains its label.
+The Open/Save dialogs of other applications also start in the demo home while the mode is on.
 
 ## Tests
 

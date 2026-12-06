@@ -15,10 +15,12 @@
 #include <QFile>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QTimer>
 #include <QQuickStyle>
 
 #include "application.h"
 #include "portal.h"
+#include "showcase.h"
 #include "thumbnailer.h"
 
 namespace
@@ -105,6 +107,27 @@ void migrateOldSettings()
         QFile::copy(oldTray, newTray);
     }
 }
+
+/*
+ * Showcase mode keeps its own settings file: the pinned folders, the remembered
+ * tabs and the Dropzone tray of the real home are personal too. Only the look of
+ * the views is carried over, once.
+ */
+void seedShowcaseSettings()
+{
+    QSettings showcase;
+    if (QFile::exists(showcase.fileName())) {
+        return;
+    }
+    QSettings real(QSettings::NativeFormat, QSettings::UserScope, QCoreApplication::organizationName(),
+                   QStringLiteral("filemanager"));
+    real.beginGroup(QStringLiteral("view"));
+    showcase.beginGroup(QStringLiteral("view"));
+    const QStringList keys = real.allKeys();
+    for (const QString &key : keys) {
+        showcase.setValue(key, real.value(key));
+    }
+}
 }
 
 int main(int argc, char *argv[])
@@ -178,13 +201,24 @@ int main(int argc, char *argv[])
         }
     }
 
+    // Showcase mode moves the home folder, so it is decided before Qt reads it.
+    // Tests and snapshots (--standalone) follow only the environment variable.
+    if (standalone ? qgetenv("IXFM_SHOWCASE") == "1" : Showcase::requested()) {
+        Showcase::enter();
+    }
+
     QApplication app(argc, argv);
 
     QCoreApplication::setOrganizationName(QStringLiteral("infinityx"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("infinityx.local"));
-    QCoreApplication::setApplicationName(QStringLiteral("filemanager"));
+    QCoreApplication::setApplicationName(Showcase::enabled() ? QStringLiteral("filemanager-showcase")
+                                                             : QStringLiteral("filemanager"));
     QCoreApplication::setApplicationVersion(QStringLiteral("0.1"));
-    migrateOldSettings();
+    if (Showcase::enabled()) {
+        seedShowcaseSettings();
+    } else {
+        migrateOldSettings();
+    }
     // Wayland reads this to match the window to its .desktop entry. The
     // Open/Save dialogs get their own, so the compositor can float them.
     QGuiApplication::setDesktopFileName(QStringLiteral("org.infinityx.filemanager"));
@@ -243,6 +277,22 @@ int main(int argc, char *argv[])
         // Fails quietly while an older, separate picker process still owns the name;
         // the next activation hands it over.
         portal.claim();
+    }
+
+    // The mode cannot change inside a running process. When the desktop's Showcase
+    // switch flips, leave: the next request starts a File Manager in the new mode.
+    QFileSystemWatcher showcaseWatcher;
+    QTimer showcaseCheck;
+    showcaseCheck.setSingleShot(true);
+    showcaseCheck.setInterval(400);
+    QObject::connect(&showcaseWatcher, &QFileSystemWatcher::directoryChanged, &showcaseCheck, qOverload<>(&QTimer::start));
+    QObject::connect(&showcaseCheck, &QTimer::timeout, &app, []() {
+        if (Showcase::requested(Showcase::enabled()) != Showcase::enabled()) {
+            QCoreApplication::quit();
+        }
+    });
+    if (!standalone && qEnvironmentVariableIsEmpty("IXFM_SHOWCASE") && QDir(Showcase::configFolder()).exists()) {
+        showcaseWatcher.addPath(Showcase::configFolder());
     }
     if (!pickerTest.isEmpty()) {
         portal.start(pickerTest == QLatin1String("save") ? Portal::Kind::Save : Portal::Kind::Open,

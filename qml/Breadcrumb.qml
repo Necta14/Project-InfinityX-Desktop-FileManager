@@ -108,6 +108,18 @@ Item {
             return out;
         }
 
+        // Showcase mode: the demo home is the root, so its real location is not spelled out.
+        const demo = Showcase.home;
+        if (demo !== "" && (root.currentPath === demo || root.currentPath.startsWith(demo + "/"))) {
+            out.push({ name: qsTranslate("PlacesModel", "Home"), path: demo });
+            let at = demo;
+            for (const part of root.currentPath.substring(demo.length).split("/").filter(p => p.length > 0)) {
+                at += "/" + part;
+                out.push({ name: part, path: at });
+            }
+            return out;
+        }
+
         const parts = root.currentPath.split("/").filter(p => p.length > 0);
         let acc = "";
         out.push({ name: "/", path: "/" });

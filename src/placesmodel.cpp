@@ -2,6 +2,8 @@
 // Copyright 2026 Project InfinityX Desktop contributors
 #include "placesmodel.h"
 
+#include "showcase.h"
+
 #include <QDir>
 #include <QFileInfo>
 #include <QSettings>
@@ -36,20 +38,24 @@ void PlacesModel::rebuild()
     struct Builtin {
         QStandardPaths::StandardLocation loc;
         const char *icon;
+        const char *showcaseName; // the folder of the demo home (showcase mode)
     };
     // Home first, then the rest in the order Explorer lists them.
     const Builtin builtins[] = {
-        {QStandardPaths::HomeLocation, "user-home"},
-        {QStandardPaths::DesktopLocation, "user-desktop"},
-        {QStandardPaths::DownloadLocation, "folder-download"},
-        {QStandardPaths::DocumentsLocation, "folder-documents"},
-        {QStandardPaths::PicturesLocation, "folder-pictures"},
-        {QStandardPaths::MusicLocation, "folder-music"},
-        {QStandardPaths::MoviesLocation, "folder-videos"},
+        {QStandardPaths::HomeLocation, "user-home", ""},
+        {QStandardPaths::DesktopLocation, "user-desktop", "Desktop"},
+        {QStandardPaths::DownloadLocation, "folder-download", "Downloads"},
+        {QStandardPaths::DocumentsLocation, "folder-documents", "Documents"},
+        {QStandardPaths::PicturesLocation, "folder-pictures", "Pictures"},
+        {QStandardPaths::MusicLocation, "folder-music", "Music"},
+        {QStandardPaths::MoviesLocation, "folder-videos", "Videos"},
     };
 
     for (const Builtin &b : builtins) {
-        const QString path = QStandardPaths::writableLocation(b.loc);
+        // The user's own folder names (user-dirs.dirs) are personal too: the demo home has fixed ones.
+        const QString path = (Showcase::enabled() && b.loc != QStandardPaths::HomeLocation)
+            ? QDir::homePath() + QLatin1Char('/') + QLatin1String(b.showcaseName)
+            : QStandardPaths::writableLocation(b.loc);
         if (path.isEmpty() || !QFileInfo::exists(path)) {
             continue;
         }

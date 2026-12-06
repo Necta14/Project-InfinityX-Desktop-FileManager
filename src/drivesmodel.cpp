@@ -2,6 +2,8 @@
 // Copyright 2026 Project InfinityX Desktop contributors
 #include "drivesmodel.h"
 
+#include "showcase.h"
+
 #include <QDir>
 #include <QUrl>
 #include <QFutureWatcher>
@@ -163,7 +165,8 @@ void DrivesModel::rebuild()
         d.udi = dev.udi();
         d.mounted = access->isAccessible();
         d.path = mountPath;
-        d.label = volume ? volume->label() : QString();
+        // Showcase mode: no volume labels, so every drive gets its generic name below.
+        d.label = (volume && !Showcase::enabled()) ? volume->label() : QString();
         d.fsType = volume ? volume->fsType() : QString();
         d.optical = dev.is<Solid::OpticalDisc>();
         d.key = (volume && !volume->uuid().isEmpty()) ? volume->uuid() : dev.udi();
@@ -177,7 +180,7 @@ void DrivesModel::rebuild()
         }
 
         // Name resolution, in Windows' own order of precedence.
-        const QString injected = d.mounted ? m_autorunCache.value(mountPath) : QString();
+        const QString injected = (d.mounted && !Showcase::enabled()) ? m_autorunCache.value(mountPath) : QString();
         if (!injected.isEmpty()) {
             d.name = injected;
         } else if (!d.label.isEmpty()) {

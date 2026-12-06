@@ -14,7 +14,9 @@
 Theme::Theme(QObject *parent)
     : QObject(parent)
 {
-    m_path = QDir::homePath() + QStringLiteral("/.local/state/quickshell/user/generated/colors.json");
+    // The state folder, not "~/.local/state": showcase mode moves the home folder.
+    m_path = QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation)
+             + QStringLiteral("/quickshell/user/generated/colors.json");
 
     // matugen rewrites the palette by replacing the file, not by editing it in
     // place. That breaks an inotify watch on the file itself, so we also watch
